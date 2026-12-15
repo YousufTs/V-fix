@@ -1,0 +1,58 @@
+{% set best = result.best %}
+<div class="result-enter mt-12 text-start">
+  <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.2em] text-neutral-400">
+    <span>{{ t.result_label }}</span>
+    {% if result.is_demo %}<span class="normal-case tracking-normal text-lilac">{{ t.demo_note }}</span>{% endif %}
+  </div>
+
+  <div class="bracket-frame mt-3 p-2">
+    <div class="aspect-video overflow-hidden rounded-xl bg-black">
+      <iframe src="{{ best.embed_url }}" title="{{ best.title }}" class="h-full w-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
+    <a href="{{ best.watch_url }}" target="_blank" rel="noopener"
+       class="shrink-0 rounded-2xl bg-mint px-6 py-4 text-ink transition hover:brightness-105">
+      <span class="block font-mono text-xs uppercase tracking-[0.15em]">{{ t.watch_from }}</span>
+      <span class="block text-4xl font-semibold tabular-nums" dir="ltr">{{ best.timestamp }}</span>
+    </a>
+    <div class="min-w-0">
+      <h2 class="text-xl font-semibold leading-snug" dir="auto">{{ best.title }}</h2>
+      <p class="mt-1 text-sm text-neutral-400" dir="auto">{{ best.channel }}</p>
+      <p class="mt-3 font-mono text-xs uppercase tracking-[0.15em] text-neutral-500">{{ t.why }}</p>
+      <p class="mt-1 text-neutral-200" dir="auto">{{ best.reason }}</p>
+    </div>
+  </div>
+
+  <p class="mt-6 font-mono text-xs text-neutral-500">
+    {{ t.search_query }}: <span class="text-neutral-300" dir="auto">“{{ result.query }}”</span>
+  </p>
+
+  {% if result.alternatives %}
+  <h3 class="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-neutral-400">{{ t.alternatives }}</h3>
+  <div class="mt-3 grid gap-4 sm:grid-cols-2">
+    {% for video in result.alternatives %}
+    <a href="{{ video.watch_url }}" target="_blank" rel="noopener"
+       class="group flex gap-3 rounded-2xl border border-ink-600 bg-ink-800 p-3 transition hover:border-lilac">
+      <div class="relative w-32 shrink-0 overflow-hidden rounded-lg bg-black">
+        <img src="{{ video.thumbnail_url }}" alt="" class="aspect-video w-full object-cover" loading="lazy">
+        <span class="absolute bottom-1 end-1 rounded bg-lilac px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink" dir="ltr">{{ video.timestamp }}</span>
+      </div>
+      <div class="min-w-0">
+        <p class="line-clamp-2 text-sm font-medium leading-snug group-hover:text-lilac" dir="auto">{{ video.title }}</p>
+        <p class="mt-1 text-xs text-neutral-400" dir="auto">{{ video.channel }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="mt-10 text-center">
+    <a href="/" class="inline-flex items-center gap-2 rounded-xl border border-ink-600 px-5 py-2.5 text-sm text-neutral-300 transition hover:border-mint hover:text-mint">
+      <span aria-hidden="true" class="rtl:rotate-180">←</span> {{ t.new_search }}
+    </a>
+  </div>
+</div>
