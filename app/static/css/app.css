@@ -141,23 +141,35 @@ html[dir="rtl"] .hero-title { letter-spacing: 0; line-height: 1.15; }
 @media (min-width: 1400px) { .float-card { display: block; } }
 .float-photo { top: 36rem; left: max(1.5rem, calc(50% - 40rem)); }
 .float-video { top: 47rem; right: max(1.5rem, calc(50% - 40rem)); }
-.float-inner { position: relative; animation: bob 7s ease-in-out infinite; }
-.float-photo .float-inner { rotate: -6deg; }
-.float-video .float-inner { rotate: 5deg; animation-delay: -3.5s; }
+.float-vision { top: 9rem; left: max(1.5rem, calc(50% - 40rem)); }
+.float-log { top: 56rem; left: max(2.5rem, calc(50% - 38rem)); }
+.float-srt { top: 8rem; right: max(1.5rem, calc(50% - 40rem)); }
+.float-list { top: 34rem; right: max(2.5rem, calc(50% - 37rem)); }
+.float-inner { --ex: #151517; position: relative; transform: perspective(700px) rotateX(var(--rx, 8deg)) rotateY(var(--ry, 14deg));
+  animation: bob var(--dur, 7s) ease-in-out infinite alternate; }
+.retro-window.float-inner, .how-card { box-shadow: 1px 1px 0 var(--ex, #151517), 2px 2px 0 var(--ex, #151517), 3px 3px 0 var(--ex, #151517),
+  4px 4px 0 var(--ex, #151517), 5px 5px 0 var(--ex, #151517), 6px 6px 0 var(--ex, #151517), 7px 7px 0 var(--ex, #151517),
+  8px 8px 0 var(--ex, #151517), 24px 36px 40px -12px rgba(76, 58, 160, 0.35); }
+.float-photo .float-inner { rotate: -6deg; --ry: 18deg; --dur: 6s; }
+.float-video .float-inner { rotate: 5deg; --ry: -18deg; --dur: 8s; animation-delay: -3s; }
+.float-vision .float-inner { rotate: -4deg; --ry: 22deg; --dur: 5.5s; animation-delay: -2s; }
+.float-log .float-inner { rotate: 3deg; --ry: 16deg; --rx: -6deg; --dur: 9s; animation-delay: -5s; }
+.float-srt .float-inner { rotate: 4deg; --ry: -22deg; --dur: 6.5s; animation-delay: -1s; }
+.float-list .float-inner { rotate: -5deg; --ry: -14deg; --rx: -6deg; --dur: 7.5s; animation-delay: -4s; }
 .scanline { position: absolute; left: 0.5rem; right: 0.5rem; top: 0.5rem; height: 2px; background: #B9F3CF; box-shadow: 0 0 12px 2px #7fdca9; animation: scan 2.8s ease-in-out infinite; }
 .progress { width: 30%; animation: progress 3s ease-in-out infinite alternate; }
 
 .reveal { opacity: 0; animation: reveal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; animation-delay: calc(var(--i, 0) * 0.12s + 0.05s); }
 html.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 html.js [data-reveal].is-visible { opacity: 1; transform: none; }
-.how-card { padding: 1.5rem; border: 1px solid #151517; background: rgba(255, 255, 255, 0.55); box-shadow: 4px 4px 0 #151517; }
+.how-card { padding: 1.5rem; border: 1px solid #151517; background: rgba(255, 255, 255, 0.7); }
 
 @keyframes reveal { from { opacity: 0; transform: translateY(24px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes cloud-drift { to { transform: translate3d(3vw, 1.5vw, 0) scale(1.08); } }
 @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 @keyframes spin { to { --angle: 360deg; } }
 @keyframes pulse-ring { 70% { box-shadow: 0 0 0 16px rgba(127, 220, 169, 0), 0 10px 30px rgba(127, 220, 169, 0.5); } 100% { box-shadow: 0 0 0 0 rgba(127, 220, 169, 0), 0 10px 30px rgba(127, 220, 169, 0.5); } }
-@keyframes bob { 50% { translate: 0 -12px; } }
+@keyframes bob { from { translate: 0 -22px; } to { translate: 0 22px; } }
 @keyframes scan { 50% { top: 7.5rem; } }
 @keyframes progress { to { width: 85%; } }
 
@@ -172,3 +184,6 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
   .c2, .c4 { width: 60vw; height: 50vw; }
   .c5, .c6 { width: 70vw; height: 40vw; top: 40vw; }
 }
+
+.result-card { position: relative; border: 1px solid #151517; background: linear-gradient(160deg, #ffffff 0%, #f3fff8 45%, #f4f0ff 100%);
+  box-shadow: 10px 10px 0 #CDBDFF, 10px 10px 0 1px #151517, 0 40px 80px -30px rgba(76, 58, 160, 0.35); }
