@@ -147,8 +147,8 @@ html[dir="rtl"] .hero-title { letter-spacing: 0; line-height: 1.15; }
 .progress { width: 30%; animation: progress 3s ease-in-out infinite alternate; }
 
 .reveal { opacity: 0; animation: reveal 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; animation-delay: calc(var(--i, 0) * 0.12s + 0.05s); }
-[data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-[data-reveal].is-visible { opacity: 1; transform: none; }
+html.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .how-card { padding: 1.5rem; border: 1px solid #151517; background: rgba(255, 255, 255, 0.55); box-shadow: 4px 4px 0 #151517; }
 
 @keyframes reveal { from { opacity: 0; transform: translateY(24px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
@@ -163,7 +163,7 @@ html[dir="rtl"] .hero-title { letter-spacing: 0; line-height: 1.15; }
 @media (prefers-reduced-motion: reduce) {
   .step, .result-enter, .reveal { animation: none; opacity: 1; }
   .cursor::after, .cloud, .glow-border::before, .orb, .float-inner, .scanline, .progress, .intro-dots::after { animation: none; }
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
 @media (max-width: 640px) {
