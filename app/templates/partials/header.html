@@ -1,0 +1,15 @@
+<header class="relative z-10">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+    <a href="/" class="flex items-center gap-2.5" aria-label="Vfix">
+      <img src="/static/img/logo-mark.svg" alt="" class="h-9 w-9">
+      <span class="text-2xl font-semibold tracking-tight" dir="ltr">V<span class="text-mint">fix</span></span>
+    </a>
+    <nav class="flex items-center gap-1 font-mono text-xs" aria-label="Language">
+      {% for code, l in languages.items() %}
+      <a href="/?lang={{ code }}" hreflang="{{ code }}" title="{{ l.name }}"
+         class="rounded-md border px-2.5 py-1.5 transition {{ 'border-mint text-mint' if code == lang else 'border-transparent text-neutral-400 hover:text-white' }}"
+         {% if code == lang %}aria-current="true"{% endif %}>{{ l.label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>

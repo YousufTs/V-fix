@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vfix — {{ t.meta_title }}</title>
+  <link rel="icon" href="/static/img/logo-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: { DEFAULT: "#151517", 800: "#1c1c1f", 700: "#26262a", 600: "#34343a" },
+            mint: "#B9F3CF",
+            lilac: "#CDBDFF",
+          },
+          fontFamily: {
+            sans: ['"Inter Tight"', '"IBM Plex Sans Arabic"', "system-ui", "sans-serif"],
+            mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col bg-ink text-neutral-100 font-sans antialiased">
+  {% include "partials/header.html" %}
+  <main class="flex-1">{% block content %}{% endblock %}</main>
+  {% include "partials/footer.html" %}
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
