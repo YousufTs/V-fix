@@ -74,7 +74,7 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", "JetBrains Mon
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* sky */
-.hero { isolation: isolate; perspective: 1200px; background: linear-gradient(180deg, #dcefff 0%, #efeaff 38%, #fbfbfd 62%, #fbfbfd 100%); }
+.hero { isolation: isolate; perspective: 1200px; background: linear-gradient(180deg, #dcefff 0%, rgba(239, 234, 255, 0.85) 38%, rgba(251, 251, 253, 0) 70%); }
 .sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .sky-clouds { position: absolute; inset: 0 0 auto 0; height: 62vh; min-height: 26rem; filter: blur(26px) saturate(1.2);
   -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent); mask-image: linear-gradient(to bottom, #000 50%, transparent);
@@ -87,6 +87,7 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", "JetBrains Mon
 .c5 { width: 34vw; height: 20vw; left: 0; top: 14vw; background: radial-gradient(circle, #9d87f2, transparent 70%); opacity: 0.75; animation-delay: -7s; }
 .c6 { width: 30vw; height: 18vw; right: -2vw; top: 15vw; background: radial-gradient(circle, #8fe2b8, transparent 70%); opacity: 0.75; animation-delay: -4s; }
 .sky-grain { position: absolute; inset: 0; opacity: 0.45; mix-blend-mode: overlay;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 85%); mask-image: linear-gradient(to bottom, #000 45%, transparent 85%);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* retro windows */
@@ -187,3 +188,12 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 
 .result-card { position: relative; border: 1px solid #151517; background: linear-gradient(160deg, #ffffff 0%, #f3fff8 45%, #f4f0ff 100%);
   box-shadow: 10px 10px 0 #CDBDFF, 10px 10px 0 1px #151517, 0 40px 80px -30px rgba(76, 58, 160, 0.35); }
+
+.spots { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.spot { position: absolute; width: 34rem; height: 34rem; border-radius: 9999px; filter: blur(60px); opacity: 0.75;
+  animation: cloud-drift 14s ease-in-out infinite alternate; }
+.spot:nth-child(2n) { animation-duration: 18s; animation-delay: -6s; }
+.spot:nth-child(3n) { width: 26rem; height: 26rem; animation-delay: -10s; }
+.s-mint { background: radial-gradient(circle, #B9F3CF 0%, rgba(185, 243, 207, 0) 70%); }
+.s-lilac { background: radial-gradient(circle, #CDBDFF 0%, rgba(205, 189, 255, 0) 70%); }
+@media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
