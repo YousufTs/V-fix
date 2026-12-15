@@ -1,49 +1,80 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="relative overflow-hidden">
-  <div class="dot-grid pointer-events-none absolute inset-0"></div>
-  <div class="relative mx-auto max-w-4xl px-5 pb-24 pt-10 text-center sm:px-8 sm:pt-16">
-    <p class="font-mono text-xs uppercase tracking-[0.2em] text-neutral-400">{{ t.tag_label }}</p>
-    <h1 class="mt-5 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-      {{ t.hero_title }}<br><span class="text-mint">{{ t.hero_accent }}</span>
+<section class="hero relative overflow-hidden text-ink">
+  {% include "partials/sky.html" %}
+
+  <div class="float-card float-photo hidden lg:block" data-depth="18" aria-hidden="true">
+    <div class="retro-window float-inner">
+      <div class="retro-bar" dir="ltr"><span>photo.jpg</span><span class="flex gap-1"><i></i><i></i></span></div>
+      <div class="relative p-2">
+        <img src="https://i.ytimg.com/vi/zMH61Yabdj0/mqdefault.jpg" alt="" class="h-28 w-44 object-cover">
+        <span class="scanline"></span>
+      </div>
+    </div>
+  </div>
+  <div class="float-card float-video hidden lg:block" data-depth="-24" aria-hidden="true">
+    <div class="retro-window float-inner" dir="ltr">
+      <div class="retro-bar"><span>match 98%</span><span class="flex gap-1"><i></i><i></i></span></div>
+      <div class="flex items-center gap-3 p-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-mint">
+          <svg class="ms-0.5 h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <div>
+          <div class="text-3xl font-semibold leading-none tracking-tight">1:02</div>
+          <div class="mt-1 font-mono text-[11px] text-ink/60">start here</div>
+        </div>
+      </div>
+      <div class="mx-3 mb-3 h-2 w-44 border border-ink bg-white"><span class="progress block h-full bg-mint"></span></div>
+    </div>
+  </div>
+
+  <div class="relative mx-auto max-w-5xl px-5 pb-28 pt-28 text-center sm:px-8 sm:pt-40">
+    <p class="reveal mx-auto flex max-w-md items-center gap-3 font-mono text-xs text-ink/80" style="--i:0">
+      <span class="shrink-0 font-semibold" dir="ltr">Vfix</span>
+      <span class="leader flex-1"></span>
+      <span class="shrink-0">{{ t.tag_label }}</span>
+    </p>
+    <h1 class="hero-title mt-6 text-balance font-semibold">
+      <span class="reveal block" style="--i:1">{{ t.hero_title }}</span>
+      <span class="reveal block" style="--i:2"><span class="marker">{{ t.hero_accent }}</span></span>
     </h1>
 
-    <form id="search-form" class="mx-auto mt-10 max-w-3xl space-y-6 sm:mt-12"
+    <form id="search-form" class="reveal mx-auto mt-12 max-w-3xl space-y-6 sm:mt-16" style="--i:3"
           method="post" action="/search" enctype="multipart/form-data"
           hx-post="/search" hx-encoding="multipart/form-data"
           hx-target="#result" hx-swap="innerHTML"
           hx-indicator="#loading" hx-disabled-elt="find button[type=submit]">
-      <div class="bracket-frame p-2">
-        <label id="dropzone" for="photo" class="dropzone">
+      <div class="tilt bracket-frame on-light p-2" data-tilt>
+        <label id="dropzone" for="photo" class="dropzone glass-light glow-border">
           <input id="photo" name="photo" type="file" accept="image/*" class="sr-only">
           <div data-empty class="flex flex-col items-center gap-4">
-            <span class="flex h-14 w-14 items-center justify-center rounded-full bg-mint text-ink">
+            <span class="orb relative flex h-16 w-16 items-center justify-center rounded-full bg-mint text-ink ring-1 ring-ink/10">
               <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>
               </svg>
             </span>
-            <span class="text-2xl font-semibold">{{ t.upload_cta }}</span>
-            <span class="font-mono text-xs text-neutral-500">{{ t.upload_hint }}</span>
+            <span class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ t.upload_cta }}</span>
+            <span class="font-mono text-xs text-ink/55">{{ t.upload_hint }}</span>
           </div>
           <div data-preview hidden class="flex w-full items-center gap-4 text-start">
             <img alt="" class="h-28 w-28 shrink-0 rounded-xl object-cover">
             <div class="min-w-0 flex-1">
               <p data-filename class="truncate font-medium" dir="auto"></p>
-              <button type="button" data-remove class="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-neutral-400 hover:text-lilac">{{ t.remove_photo }}</button>
+              <button type="button" data-remove class="mt-2 font-mono text-xs uppercase tracking-[0.15em] text-ink/60 hover:text-ink">{{ t.remove_photo }}</button>
             </div>
           </div>
         </label>
       </div>
 
-      <div class="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500">
-        <span class="h-px flex-1 bg-ink-600"></span>{{ t.or_describe }}<span class="h-px flex-1 bg-ink-600"></span>
+      <div class="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-ink/55">
+        <span class="h-px flex-1 bg-ink/15"></span>{{ t.or_describe }}<span class="h-px flex-1 bg-ink/15"></span>
       </div>
 
-      <div class="rounded-2xl border border-ink-600 bg-ink-800 p-2 text-start transition focus-within:border-lilac">
+      <div class="glass-light rounded-2xl p-2 text-start transition focus-within:shadow-[0_0_0_4px_rgba(205,189,255,0.45)]">
         <textarea name="problem" rows="3" maxlength="1000" dir="auto" placeholder="{{ t.placeholder }}"
-                  class="w-full resize-none bg-transparent px-3 py-2 text-base outline-none placeholder:text-neutral-500"></textarea>
+                  class="w-full resize-none bg-transparent px-3 py-2 text-base text-ink outline-none placeholder:text-ink/45"></textarea>
         <div class="flex justify-end">
-          <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-lilac px-5 py-2.5 font-semibold text-ink transition hover:brightness-105 disabled:opacity-60">
+          <button type="submit" class="btn-retro inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-60">
             {{ t.submit }} <span aria-hidden="true" class="rtl:rotate-180">→</span>
           </button>
         </div>
@@ -64,14 +95,14 @@
   </div>
 </section>
 
-<section class="bg-lilac text-ink">
+<section class="how relative overflow-hidden bg-lilac text-ink">
   <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
     <div class="bracket-frame on-light p-6 sm:p-10">
       <p class="font-mono text-xs uppercase tracking-[0.2em] text-ink/60">{{ t.how_label }}</p>
       <h2 class="mt-4 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">{{ t.how_title }}</h2>
-      <ol class="mt-12 grid gap-8 sm:grid-cols-3">
+      <ol class="mt-12 grid gap-6 sm:grid-cols-3">
         {% for n in ["1", "2", "3"] %}
-        <li>
+        <li class="how-card" data-reveal>
           <span class="font-mono text-sm" dir="ltr">0{{ n }}</span>
           <h3 class="mt-2 text-xl font-semibold">{{ t["how_" ~ n ~ "_title"] }}</h3>
           <p class="mt-2 text-ink/75">{{ t["how_" ~ n ~ "_text"] }}</p>

@@ -1,5 +1,5 @@
 {% set best = result.best %}
-<div class="result-enter mt-12 text-start">
+<div class="result-enter mt-12 rounded-3xl bg-ink p-5 text-start text-neutral-100 shadow-[8px_8px_0_#CDBDFF] sm:p-8">
   <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.2em] text-neutral-400">
     <span>{{ t.result_label }}</span>
     {% if result.is_demo %}<span class="normal-case tracking-normal text-lilac">{{ t.demo_note }}</span>{% endif %}

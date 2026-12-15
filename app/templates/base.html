@@ -28,8 +28,19 @@
   </script>
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <link rel="stylesheet" href="/static/css/app.css">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.classList.add("js");
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let seen = false;
+      try { seen = sessionStorage.getItem("vfix-intro") === "1"; } catch (e) {}
+      if (!calm && !seen) root.classList.add("intro-playing");
+    })();
+  </script>
 </head>
 <body class="min-h-screen flex flex-col bg-ink text-neutral-100 font-sans antialiased">
+  {% include "partials/intro.html" %}
   {% include "partials/header.html" %}
   <main class="flex-1">{% block content %}{% endblock %}</main>
   {% include "partials/footer.html" %}
