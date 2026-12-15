@@ -39,8 +39,9 @@
     })();
   </script>
 </head>
-<body class="min-h-screen flex flex-col bg-ink text-neutral-100 font-sans antialiased">
+<body class="relative isolate min-h-screen flex flex-col bg-[#fbfbfd] text-ink font-sans antialiased">
   {% include "partials/intro.html" %}
+  {% include "partials/spots.html" %}
   {% include "partials/header.html" %}
   <main class="flex-1">{% block content %}{% endblock %}</main>
   {% include "partials/footer.html" %}
