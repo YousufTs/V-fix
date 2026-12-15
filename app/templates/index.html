@@ -3,7 +3,7 @@
 <section class="hero relative overflow-hidden text-ink">
   {% include "partials/sky.html" %}
 
-  <div class="float-card float-photo hidden lg:block" data-depth="18" aria-hidden="true">
+  <div class="float-card float-photo" data-depth="18" aria-hidden="true">
     <div class="retro-window float-inner">
       <div class="retro-bar" dir="ltr"><span>photo.jpg</span><span class="flex gap-1"><i></i><i></i></span></div>
       <div class="relative p-2">
@@ -12,7 +12,7 @@
       </div>
     </div>
   </div>
-  <div class="float-card float-video hidden lg:block" data-depth="-24" aria-hidden="true">
+  <div class="float-card float-video" data-depth="-24" aria-hidden="true">
     <div class="retro-window float-inner" dir="ltr">
       <div class="retro-bar"><span>match 98%</span><span class="flex gap-1"><i></i><i></i></span></div>
       <div class="flex items-center gap-3 p-3">
@@ -54,7 +54,7 @@
               </svg>
             </span>
             <span class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ t.upload_cta }}</span>
-            <span class="font-mono text-xs text-ink/55">{{ t.upload_hint }}</span>
+            <span class="font-mono text-xs text-ink/65">{{ t.upload_hint }}</span>
           </div>
           <div data-preview hidden class="flex w-full items-center gap-4 text-start">
             <img alt="" class="h-28 w-28 shrink-0 rounded-xl object-cover">
@@ -66,13 +66,13 @@
         </label>
       </div>
 
-      <div class="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-ink/55">
+      <div class="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-ink/65">
         <span class="h-px flex-1 bg-ink/15"></span>{{ t.or_describe }}<span class="h-px flex-1 bg-ink/15"></span>
       </div>
 
       <div class="glass-light rounded-2xl p-2 text-start transition focus-within:shadow-[0_0_0_4px_rgba(205,189,255,0.45)]">
         <textarea name="problem" rows="3" maxlength="1000" dir="auto" placeholder="{{ t.placeholder }}"
-                  class="w-full resize-none bg-transparent px-3 py-2 text-base text-ink outline-none placeholder:text-ink/45"></textarea>
+                  class="w-full resize-none bg-transparent px-3 py-2 text-base text-ink outline-none placeholder:text-ink/60"></textarea>
         <div class="flex justify-end">
           <button type="submit" class="btn-retro inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 font-semibold text-white disabled:opacity-60">
             {{ t.submit }} <span aria-hidden="true" class="rtl:rotate-180">→</span>
