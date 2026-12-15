@@ -80,7 +80,11 @@
     preview.hidden = !file;
   };
 
-  input.addEventListener("change", () => showFile(input.files[0]));
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    if (file && !file.type.startsWith("image/")) input.value = "";
+    showFile(input.files[0]);
+  });
 
   zone.querySelector("[data-remove]").addEventListener("click", (event) => {
     event.preventDefault();
