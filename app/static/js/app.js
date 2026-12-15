@@ -73,18 +73,16 @@
 
   const showFile = (file) => {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = file ? URL.createObjectURL(file) : null;
+    const isImage = Boolean(file) && file.type.startsWith("image/");
+    objectUrl = isImage ? URL.createObjectURL(file) : null;
     previewImg.src = objectUrl || "";
+    previewImg.hidden = !isImage;
     fileName.textContent = file ? file.name : "";
     empty.hidden = Boolean(file);
     preview.hidden = !file;
   };
 
-  input.addEventListener("change", () => {
-    const file = input.files[0];
-    if (file && !file.type.startsWith("image/")) input.value = "";
-    showFile(input.files[0]);
-  });
+  input.addEventListener("change", () => showFile(input.files[0]));
 
   zone.querySelector("[data-remove]").addEventListener("click", (event) => {
     event.preventDefault();
