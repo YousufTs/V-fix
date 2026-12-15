@@ -98,7 +98,7 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", "JetBrains Mon
 
 /* intro */
 .intro { display: none; }
-html.js.intro-playing .intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+html.js.intro-playing .intro, html.js .intro.is-leaving { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #dcefff 0%, #efeaff 38%, #fbfbfd 62%); }
 html.intro-playing body { overflow: hidden; }
 html.intro-playing .reveal { animation-play-state: paused; }
@@ -137,9 +137,10 @@ html[dir="rtl"] .hero-title { letter-spacing: 0; line-height: 1.15; }
 .btn-retro:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #CDBDFF; }
 .terminal.htmx-request { box-shadow: 6px 6px 0 #151517; }
 
-.float-card { position: absolute; z-index: 0; transition: transform 0.3s ease-out; }
-.float-photo { top: 19rem; left: max(1.5rem, calc(50% - 40rem)); }
-.float-video { top: 34rem; right: max(1.5rem, calc(50% - 40rem)); }
+.float-card { position: absolute; z-index: 0; display: none; transition: transform 0.3s ease-out; }
+@media (min-width: 1400px) { .float-card { display: block; } }
+.float-photo { top: 36rem; left: max(1.5rem, calc(50% - 40rem)); }
+.float-video { top: 47rem; right: max(1.5rem, calc(50% - 40rem)); }
 .float-inner { position: relative; animation: bob 7s ease-in-out infinite; }
 .float-photo .float-inner { rotate: -6deg; }
 .float-video .float-inner { rotate: 5deg; animation-delay: -3.5s; }
