@@ -26,10 +26,10 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", ui-monospace, 
 .result-card { isolation: isolate; overflow: hidden; transition: --cx 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), --cy 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .result-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
   background:
-    radial-gradient(260px circle at var(--cx) var(--cy), rgba(185, 243, 207, 0.8), rgba(185, 243, 207, 0) 70%),
-    radial-gradient(180px circle at calc(var(--cx) + 120px) calc(var(--cy) - 50px), rgba(185, 243, 207, 0.6), rgba(185, 243, 207, 0) 70%),
-    radial-gradient(200px circle at calc(var(--cx) - 130px) calc(var(--cy) + 40px), rgba(155, 230, 188, 0.5), rgba(155, 230, 188, 0) 70%);
-  filter: blur(18px); transition: opacity 0.4s ease; }
+    radial-gradient(300px circle at var(--cx) var(--cy), rgba(155, 230, 188, 0.95), rgba(155, 230, 188, 0) 70%),
+    radial-gradient(220px circle at calc(var(--cx) + 140px) calc(var(--cy) - 60px), rgba(185, 243, 207, 0.85), rgba(185, 243, 207, 0) 70%),
+    radial-gradient(240px circle at calc(var(--cx) - 150px) calc(var(--cy) + 50px), rgba(155, 230, 188, 0.75), rgba(155, 230, 188, 0) 70%);
+  filter: blur(24px); transition: opacity 0.4s ease; }
 .result-card:hover::before { opacity: 1; }
 .glass-pill { border-radius: 9999px; }
 .glass-tile { transition: transform 0.25s ease, box-shadow 0.25s ease; }
