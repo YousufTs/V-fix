@@ -4,7 +4,7 @@ Describe a problem or upload a photo — Vfix finds the YouTube video that solve
 
 Available in English, Russian and Arabic (RTL).
 
-> **Status:** stage 1 — the UI works end to end with demo data. The real AI + YouTube search comes in stage 2.
+> **Status:** stage 2 — real search with Gemini + YouTube Data API. Without API keys the site runs in demo mode with sample results.
 
 ## Run locally
 
@@ -27,10 +27,10 @@ text ─────────────────────────
                               YouTube Data API: 5–10 candidate videos
                                                              │
                                                              ▼
-                              transcripts with timestamps (+ chapters as fallback)
+                              Gemini ranks them (titles, descriptions, chapters)
                                                              │
                                                              ▼
-                              Gemini picks the best video + start second
+                              Gemini watches the best video → start second
                                                              │
                                                              ▼
                               embedded player at ?start=<second> + alternatives
@@ -53,7 +53,10 @@ text ─────────────────────────
 app/
   main.py              routes: GET /, POST /search
   i18n.py              EN / RU / AR strings
-  services/search.py   find_solution() — demo data now, real pipeline later
+  config.py            API keys and model names from .env
+  services/search.py   find_solution(): live pipeline or demo data
+  services/gemini.py   problem summary + queries, ranking, start second
+  services/youtube.py  YouTube Data API search + chapters
   templates/           base, index and HTMX partials
   static/              css, js, logo
 tests/                 pytest
@@ -62,11 +65,14 @@ tests/                 pytest
 ## Roadmap
 
 1. ~~UI with demo data~~
-2. Text → Gemini search queries → YouTube Data API → show videos
-3. Transcripts → pick the best second
-4. Photo → Gemini vision → same pipeline
-5. Cache, rate limiting, compiled Tailwind, deploy to Render
+2. ~~Text / photo → Gemini → YouTube Data API → best video and second~~
+3. Cache, rate limiting, compiled Tailwind, deploy to Render
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY` and `YOUTUBE_API_KEY` (needed from stage 2).
+Copy `.env.example` to `.env` and fill in:
+
+- `GEMINI_API_KEY` — free at https://aistudio.google.com/apikey
+- `YOUTUBE_API_KEY` — Google Cloud console → enable **YouTube Data API v3** → Credentials → API key
+
+Without both keys the site shows demo results. YouTube transcripts are not fetched directly (YouTube blocks most server IPs); Gemini watches the chosen video instead.

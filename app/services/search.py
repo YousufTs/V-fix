@@ -1,13 +1,29 @@
 """Finds the YouTube video (and the second) that solves a user's problem.
 
-Stage 1: returns demo data so the UI can be built end to end.
-Later stages replace `find_solution` with the real pipeline:
-photo -> Gemini vision description -> search queries -> YouTube Data API
--> transcripts -> Gemini picks the best video and start second.
+Pipeline: photo/text -> Gemini problem summary + search queries -> YouTube Data API
+candidates -> Gemini ranks them -> Gemini watches the best one to find the start second.
+Without GEMINI_API_KEY and YOUTUBE_API_KEY it returns demo data.
 """
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
+
+import httpx
+
+from app import config
+from app.services.gemini import Gemini
+from app.services.youtube import search_videos
+
+log = logging.getLogger(__name__)
+
+
+class SearchError(Exception):
+    pass
+
+
+class NoResults(SearchError):
+    pass
 
 
 @dataclass
@@ -75,7 +91,11 @@ DEMO_VIDEOS = [
 ]
 
 
-async def find_solution(problem: str, image: bytes | None, lang: str) -> SearchResult:
+def is_live() -> bool:
+    return bool(config.GEMINI_API_KEY and config.YOUTUBE_API_KEY)
+
+
+async def demo_solution(problem: str, image: bytes | None) -> SearchResult:
     await asyncio.sleep(1.6)
     best, *alternatives = DEMO_VIDEOS
     return SearchResult(
@@ -84,4 +104,48 @@ async def find_solution(problem: str, image: bytes | None, lang: str) -> SearchR
         alternatives=alternatives,
         from_photo=image is not None,
         is_demo=True,
+    )
+
+
+async def find_solution(problem: str, image: bytes | None, lang: str, image_mime: str | None = None) -> SearchResult:
+    if not is_live():
+        return await demo_solution(problem, image)
+    try:
+        return await live_solution(problem, image, lang, image_mime)
+    except SearchError:
+        raise
+    except Exception as exc:
+        log.exception("search pipeline failed")
+        raise SearchError(str(exc)) from exc
+
+
+async def live_solution(problem: str, image: bytes | None, lang: str, image_mime: str | None) -> SearchResult:
+    gemini = Gemini(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_FALLBACK_MODEL)
+    analysis = await gemini.analyze(problem, image, image_mime)
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        candidates = await search_videos(client, config.YOUTUBE_API_KEY, analysis.queries)
+    if not candidates:
+        raise NoResults(analysis.summary)
+
+    picks = await gemini.rank(analysis.summary, candidates, lang)
+    if not picks:
+        raise NoResults(analysis.summary)
+
+    by_id = {c.video_id: c for c in candidates}
+    best = picks[0]
+    try:
+        best = await gemini.find_start(by_id[best.video_id], analysis.summary, lang)
+    except Exception:
+        log.warning("could not watch %s, using ranking estimate", best.video_id, exc_info=True)
+
+    def to_match(pick) -> VideoMatch:
+        video = by_id[pick.video_id]
+        return VideoMatch(video.video_id, video.title, video.channel, pick.start_seconds, pick.reason)
+
+    return SearchResult(
+        query=problem or analysis.queries[0],
+        best=to_match(best),
+        alternatives=[to_match(p) for p in picks[1:3]],
+        from_photo=image is not None,
     )
