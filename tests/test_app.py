@@ -269,3 +269,16 @@ def test_gemini_does_not_retry_bad_requests(monkeypatch):
     with pytest.raises(errors.ClientError):
         asyncio.run(client._json("hi", {}))
     assert attempts == ["lite"]
+
+
+def test_client_ip_prefers_trusted_header(monkeypatch):
+    from starlette.requests import Request
+
+    def request(headers):
+        return Request({"type": "http", "client": ("10.0.0.1", 1),
+                        "headers": [(k.encode(), v.encode()) for k, v in headers.items()]})
+
+    monkeypatch.setattr(main.config, "CLIENT_IP_HEADER", "True-Client-IP")
+    monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 1)
+    assert main.client_ip(request({"true-client-ip": "8.8.8.8", "x-forwarded-for": "1.2.3.4"})) == "8.8.8.8"
+    assert main.client_ip(request({"x-forwarded-for": "1.2.3.4"})) == "1.2.3.4"

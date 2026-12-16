@@ -64,13 +64,24 @@ app/
 tests/                 pytest
 ```
 
+## Deploy to Render
+
+`render.yaml` describes a free Python web service.
+
+1. Sign in at https://render.com with GitHub.
+2. **New → Blueprint**, pick this repository, click **Apply**.
+3. Enter `GEMINI_API_KEY` and `YOUTUBE_API_KEY` when asked.
+
+Every push to `main` redeploys. The free plan sleeps after 15 minutes without traffic (the first visit then takes about a minute) and its disk is wiped on restart, so the cache and rate-limit counters start empty after each deploy or wake-up.
+
 ## Roadmap
 
 1. ~~UI with demo data~~
 2. ~~Text / photo → Gemini → YouTube Data API → best video and second~~
 3. ~~Cache~~
 4. ~~Rate limiting~~
-5. Compiled Tailwind, deploy to Render
+5. ~~Deploy to Render~~
+6. Compiled Tailwind
 
 ## Configuration
 
@@ -83,4 +94,4 @@ Without both keys the site shows demo results. YouTube transcripts are not fetch
 
 Results are cached in SQLite (`CACHE_PATH`, default `.cache/vfix.sqlite3`) for `CACHE_HOURS` (default 168 = 7 days): the same problem text (case and punctuation ignored), language and photo returns instantly, and each YouTube search query is cached separately so similar problems reuse quota.
 
-Live searches (not cache hits) are rate-limited in memory: `RATE_PER_MINUTE` (5) and `RATE_PER_DAY` (30) per IP, `RATE_GLOBAL_PER_DAY` (300) for the whole site; `0` disables a limit. Behind a reverse proxy set `TRUSTED_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For`, otherwise every visitor shares the proxy's IP.
+Live searches (not cache hits) are rate-limited in memory: `RATE_PER_MINUTE` (5) and `RATE_PER_DAY` (30) per IP, `RATE_GLOBAL_PER_DAY` (300) for the whole site; `0` disables a limit. Behind a reverse proxy set `TRUSTED_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For`, otherwise every visitor shares the proxy's IP. If the edge proxy overwrites a header with the visitor IP, set `CLIENT_IP_HEADER` instead (on Render: `True-Client-IP`).
