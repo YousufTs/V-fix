@@ -1,3 +1,5 @@
+import asyncio
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -223,3 +225,47 @@ def test_denied_requests_do_not_store_state():
     for i in range(100):
         assert not limiter.allow(f"ip{i}")
     assert len(limiter.hits) == 2
+
+
+def test_gemini_retries_when_model_is_overloaded(monkeypatch):
+    from google.genai import errors
+
+    from app.services import gemini
+
+    attempts = []
+
+    class Response:
+        text = '{"ok": true}'
+
+    async def generate_content(model, **kwargs):
+        attempts.append(model)
+        if len(attempts) <= 2:
+            raise errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+        return Response()
+
+    async def instant(_):
+        return None
+
+    monkeypatch.setattr(gemini.asyncio, "sleep", instant)
+    client = gemini.Gemini("key", "lite", "flash")
+    monkeypatch.setattr(client.client.aio.models, "generate_content", generate_content)
+    assert asyncio.run(client._json("hi", {})) == {"ok": True}
+    assert attempts == ["lite", "flash", "lite"]
+
+
+def test_gemini_does_not_retry_bad_requests(monkeypatch):
+    from google.genai import errors
+
+    from app.services import gemini
+
+    attempts = []
+
+    async def generate_content(model, **kwargs):
+        attempts.append(model)
+        raise errors.ClientError(400, {"error": {"code": 400, "message": "bad", "status": "INVALID_ARGUMENT"}})
+
+    client = gemini.Gemini("key", "lite", "flash")
+    monkeypatch.setattr(client.client.aio.models, "generate_content", generate_content)
+    with pytest.raises(errors.ClientError):
+        asyncio.run(client._json("hi", {}))
+    assert attempts == ["lite"]
