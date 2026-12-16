@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.i18n import DEFAULT_LANG, LANGUAGES, get_translations
-from app.services.search import find_solution
+from app.services.search import NoResults, SearchError, find_solution
 
 BASE_DIR = Path(__file__).resolve().parent
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -70,7 +70,17 @@ async def search(
     if not image and not problem:
         return render_error(request, ctx, "error_empty")
 
-    result = await find_solution(problem=problem, image=image, lang=ctx["lang"])
+    try:
+        result = await find_solution(
+            problem=problem,
+            image=image,
+            lang=ctx["lang"],
+            image_mime=photo.content_type if image else None,
+        )
+    except NoResults:
+        return render_error(request, ctx, "error_no_results")
+    except SearchError:
+        return render_error(request, ctx, "error_search_failed")
     return templates.TemplateResponse(
         request, "partials/result.html", {**ctx, "result": result}
     )
