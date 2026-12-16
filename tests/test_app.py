@@ -17,6 +17,7 @@ def isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(search.config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(search.config, "YOUTUBE_API_KEY", "")
     monkeypatch.setattr(search.config, "CACHE_PATH", str(tmp_path / "cache.sqlite3"))
+    monkeypatch.setattr(search, "_limiter", None)
     client.cookies.clear()
 
 
@@ -170,3 +171,55 @@ def test_failed_search_is_not_cached(monkeypatch):
     client.post("/search", data={"problem": "faucet"})
     client.post("/search", data={"problem": "faucet"})
     assert calls["analyze"] == 2
+
+
+def test_rate_limiter_windows():
+    from app.services.ratelimit import RateLimiter, Rule
+
+    now = [0.0]
+    limiter = RateLimiter([Rule(2, 60), Rule(3, 3600, per_client=False)], clock=lambda: now[0])
+    assert limiter.allow("a") and limiter.allow("a")
+    assert not limiter.allow("a")
+    assert limiter.allow("b")
+    assert not limiter.allow("c")
+    now[0] = 61
+    assert not limiter.allow("a")
+    now[0] = 3601
+    assert limiter.allow("a")
+
+
+def test_live_searches_are_rate_limited_but_cache_hits_are_not(monkeypatch):
+    monkeypatch.setattr(search.config, "RATE_PER_MINUTE", 2)
+    live(monkeypatch, ["aaa"], [("aaa", 30, "r1")])
+    assert "aaa?start=30" in client.post("/search", data={"problem": "one"}).text
+    assert "aaa?start=30" in client.post("/search", data={"problem": "two"}).text
+    limited = client.post("/search?lang=ru", data={"problem": "three"})
+    assert "Слишком много поисков" in limited.text
+    assert "aaa?start=30" in client.post("/search", data={"problem": "one"}).text
+
+
+def test_client_ip_uses_trusted_proxy_hops(monkeypatch):
+    from starlette.requests import Request
+
+    def request(xff):
+        headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+        return Request({"type": "http", "headers": headers, "client": ("10.0.0.1", 1)})
+
+    assert main.client_ip(request("6.6.6.6, 1.2.3.4")) == "10.0.0.1"
+    monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 1)
+    assert main.client_ip(request("6.6.6.6, 1.2.3.4")) == "1.2.3.4"
+    assert main.client_ip(request("")) == "10.0.0.1"
+    monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 2)
+    split = Request({"type": "http", "client": ("10.0.0.1", 1),
+                     "headers": [(b"x-forwarded-for", b"6.6.6.6"), (b"x-forwarded-for", b"1.2.3.4, 5.5.5.5")]})
+    assert main.client_ip(split) == "1.2.3.4"
+
+
+def test_denied_requests_do_not_store_state():
+    from app.services.ratelimit import RateLimiter, Rule
+
+    limiter = RateLimiter([Rule(5, 60), Rule(1, 3600, per_client=False)])
+    assert limiter.allow("a")
+    for i in range(100):
+        assert not limiter.allow(f"ip{i}")
+    assert len(limiter.hits) == 2

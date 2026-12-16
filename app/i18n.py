@@ -46,6 +46,7 @@ TRANSLATIONS = {
         "error_too_large": "The photo is too large. Max 8 MB.",
         "error_no_results": "Couldn't find a video for this. Try describing it differently.",
         "error_search_failed": "Search is unavailable right now. Please try again in a minute.",
+        "error_rate_limited": "Too many searches. Please wait a bit and try again.",
     },
     "ru": {
         "meta_title": "решение проблемы на YouTube",
@@ -86,6 +87,7 @@ TRANSLATIONS = {
         "error_too_large": "Фото слишком большое. Максимум 8 МБ.",
         "error_no_results": "Не нашли видео по этой проблеме. Попробуйте описать её иначе.",
         "error_search_failed": "Поиск сейчас недоступен. Попробуйте через минуту.",
+        "error_rate_limited": "Слишком много поисков. Подождите немного и попробуйте снова.",
     },
     "ar": {
         "meta_title": "اعثر على الحل في يوتيوب",
@@ -126,6 +128,7 @@ TRANSLATIONS = {
         "error_too_large": "الصورة كبيرة جدًا. الحد الأقصى 8 ميغابايت.",
         "error_no_results": "لم نجد فيديو لهذه المشكلة. جرّب وصفها بطريقة أخرى.",
         "error_search_failed": "البحث غير متاح الآن. حاول مرة أخرى بعد دقيقة.",
+        "error_rate_limited": "عمليات بحث كثيرة جدًا. انتظر قليلًا وحاول مرة أخرى.",
     },
 }
 
