@@ -1,5 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="#CDBDFF"/>
-  <path d="M9.5 10h13L16 22.5z" fill="#151517" stroke="#151517" stroke-width="2.2" stroke-linejoin="round"/>
-  <circle cx="24" cy="24" r="3.6" fill="#B9F3CF" stroke="#151517" stroke-width="1.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g fill="#9BD8BD">
+    <circle cx="32" cy="32" r="23"/>
+    <g id="t"><rect x="26.5" y="2" width="11" height="14" rx="3"/></g>
+    <use href="#t" transform="rotate(45 32 32)"/>
+    <use href="#t" transform="rotate(90 32 32)"/>
+    <use href="#t" transform="rotate(135 32 32)"/>
+    <use href="#t" transform="rotate(180 32 32)"/>
+    <use href="#t" transform="rotate(225 32 32)"/>
+    <use href="#t" transform="rotate(270 32 32)"/>
+    <use href="#t" transform="rotate(315 32 32)"/>
+  </g>
+  <circle cx="32" cy="32" r="16" fill="#D8CCF7"/>
+  <circle cx="32" cy="32" r="13.5" fill="#F6F4FB"/>
+  <rect x="20" y="23.5" width="24" height="17" rx="5.5" fill="#8B6FE3"/>
+  <path d="M29 27.6 37.2 32 29 36.4Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>
