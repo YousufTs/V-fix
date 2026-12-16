@@ -89,22 +89,23 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", ui-monospace, 
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 85%); mask-image: linear-gradient(to bottom, #000 45%, transparent 85%);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* intro */
+/* intro (retro window) */
 .intro { display: none; }
 html.js.intro-playing .intro, html.js .intro.is-leaving { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(180deg, #dcefff 0%, #efeaff 38%, #F2F2F7 62%); }
 html.intro-playing body { overflow: hidden; }
 html.intro-playing .reveal { animation-play-state: paused; }
-.intro-window { width: min(19rem, 80vw); color: #3C3C43; font: 500 0.8rem/1.5 -apple-system, BlinkMacSystemFont, "Inter Tight", system-ui, sans-serif;
+.intro-window.retro-window { width: min(18rem, 80vw); border: 1px solid #151517; border-radius: 0; background: #f4f4f6; color: #151517;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 4px 4px 0 #151517; font: 500 0.75rem/1.5 "JetBrains Mono", ui-monospace, monospace;
   transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.4s ease; }
-html[dir="rtl"] .intro-window { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; }
-.intro-body { padding: 0.85rem 1rem 1rem; }
+.intro-window .retro-bar { gap: 1rem; padding: 0.3rem 0.5rem; border: 0; background: #151517; color: #f4f4f6; font: 500 0.7rem "JetBrains Mono", ui-monospace, monospace; }
+.intro-window .retro-bar i, .intro-window .retro-bar i:nth-child(n) { width: 0.5rem; height: 0.5rem; border: 1px solid #f4f4f6; border-radius: 0; background: transparent; box-shadow: none; }
+html[dir="rtl"] .intro-body { font-family: "IBM Plex Sans Arabic", "JetBrains Mono", monospace; }
+.intro-body { padding: 0.6rem 0.6rem 0.7rem; }
 .intro-dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
-.intro-bar { position: relative; overflow: hidden; margin-top: 0.7rem; height: 1.4rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 3px rgba(60, 60, 67, 0.18); }
-.intro-bar span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #B9F3CF, #CDBDFF);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8); }
-.intro-bar b { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: 0.6rem; font-weight: 600; font-size: 0.72rem; }
+.intro-bar { position: relative; margin-top: 0.5rem; height: 1.25rem; border: 1px solid #151517; background: #fff; }
+.intro-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #B9F3CF 0 8px, #CDBDFF 8px 16px); }
+.intro-bar b { position: absolute; inset: 0; display: flex; align-items: center; padding-inline: 0.35rem; font-weight: 500; }
 .intro.is-leaving { pointer-events: none; opacity: 0; transition: opacity 0.6s ease 0.35s; }
 .intro.is-leaving .intro-window { transform: scale(0.92) translateY(8px); opacity: 0; }
 .intro.is-leaving .sky-clouds { transform: translateY(-12%) scale(1.15); }
