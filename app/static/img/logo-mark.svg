@@ -12,6 +12,6 @@
   </g>
   <circle cx="32" cy="32" r="16" fill="#D8CCF7"/>
   <circle cx="32" cy="32" r="13.5" fill="#F6F4FB"/>
-  <rect x="20" y="23.5" width="24" height="17" rx="5.5" fill="#8B6FE3"/>
-  <path d="M29 27.6 37.2 32 29 36.4Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="20" y="23.5" width="24" height="17" rx="5.5" fill="#5B3FD0"/>
+  <path d="M28.6 26.8 38.2 32 28.6 37.2Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>
