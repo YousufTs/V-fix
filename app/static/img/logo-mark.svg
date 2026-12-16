@@ -12,12 +12,6 @@
   </g>
   <circle cx="32" cy="32" r="16" fill="#D8CCF7"/>
   <circle cx="32" cy="32" r="13.5" fill="#F6F4FB"/>
-  <mask id="notch" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-    <rect width="64" height="64" fill="#fff"/>
-    <rect x="28.2" y="13" width="7.6" height="11" rx="1.2" fill="#000"/>
-  </mask>
-  <g transform="rotate(-45 32 32)" fill="#8B6FE3">
-    <g mask="url(#notch)"><circle cx="32" cy="25" r="9"/></g>
-    <rect x="28.5" y="28" width="7" height="18" rx="3.5"/>
-  </g>
+  <rect x="20" y="23.5" width="24" height="17" rx="5.5" fill="#8B6FE3"/>
+  <path d="M29 27.6 37.2 32 29 36.4Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>
