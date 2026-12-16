@@ -209,6 +209,10 @@ def test_client_ip_uses_trusted_proxy_hops(monkeypatch):
     monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 1)
     assert main.client_ip(request("6.6.6.6, 1.2.3.4")) == "1.2.3.4"
     assert main.client_ip(request("")) == "10.0.0.1"
+    monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 2)
+    split = Request({"type": "http", "client": ("10.0.0.1", 1),
+                     "headers": [(b"x-forwarded-for", b"6.6.6.6"), (b"x-forwarded-for", b"1.2.3.4, 5.5.5.5")]})
+    assert main.client_ip(split) == "1.2.3.4"
 
 
 def test_denied_requests_do_not_store_state():

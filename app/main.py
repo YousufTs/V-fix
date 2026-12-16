@@ -36,7 +36,8 @@ def page_context(request: Request, **extra) -> dict:
 
 def client_ip(request: Request) -> str:
     hops = config.TRUSTED_PROXY_HOPS
-    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    header = ",".join(request.headers.getlist("x-forwarded-for"))
+    forwarded = [p.strip() for p in header.split(",") if p.strip()]
     if hops > 0 and len(forwarded) >= hops:
         return forwarded[-hops]
     return request.client.host if request.client else "unknown"
