@@ -189,3 +189,4 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .spot:nth-child(3n) { width: 26rem; height: 26rem; animation-delay: -10s; }
 .s-mint { background: radial-gradient(circle, #B9F3CF 0%, rgba(185, 243, 207, 0) 70%); }
 .s-lilac { background: radial-gradient(circle, #CDBDFF 0%, rgba(205, 189, 255, 0) 70%); }
+@media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
