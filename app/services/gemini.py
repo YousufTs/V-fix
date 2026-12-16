@@ -1,5 +1,6 @@
 """Gemini calls: understand the problem, rank videos, find the start second."""
 
+import asyncio
 import json
 from dataclasses import dataclass
 
@@ -7,6 +8,8 @@ from google import genai
 from google.genai import errors, types
 
 from app.services.youtube import Candidate
+
+RETRY_DELAYS = (0, 1.5, 3)
 
 LANG_NAMES = {"en": "English", "ru": "Russian", "ar": "Arabic"}
 
@@ -28,25 +31,35 @@ def _schema(properties: dict) -> dict:
     return {"type": "object", "properties": properties, "required": list(properties)}
 
 
+def _is_transient(exc: errors.APIError) -> bool:
+    return isinstance(exc, errors.ServerError) or exc.code == 429
+
+
 class Gemini:
     def __init__(self, api_key: str, model: str, fallback_model: str = ""):
         self.client = genai.Client(api_key=api_key)
         self.models = [m for m in (model, fallback_model) if m]
 
     async def _json(self, contents, schema: dict, **config) -> dict:
-        for index, model in enumerate(self.models):
-            try:
-                response = await self.client.aio.models.generate_content(
-                    model=model,
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json", response_schema=schema, **config
-                    ),
-                )
-                return json.loads(response.text)
-            except errors.ServerError:
-                if index == len(self.models) - 1:
-                    raise
+        failure: errors.APIError | None = None
+        for delay in RETRY_DELAYS:
+            if delay:
+                await asyncio.sleep(delay)
+            for model in self.models:
+                try:
+                    response = await self.client.aio.models.generate_content(
+                        model=model,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json", response_schema=schema, **config
+                        ),
+                    )
+                    return json.loads(response.text)
+                except errors.APIError as exc:
+                    if not _is_transient(exc):
+                        raise
+                    failure = exc
+        raise failure
 
     async def analyze(self, problem: str, image: bytes | None, image_mime: str | None) -> Analysis:
         prompt = (
