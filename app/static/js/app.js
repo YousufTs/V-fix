@@ -43,6 +43,14 @@
     revealed.forEach((el) => observer.observe(el));
   }
 
+  document.querySelectorAll(".btn-primary").forEach((button) => {
+    button.addEventListener("pointermove", (event) => {
+      const box = button.getBoundingClientRect();
+      button.style.setProperty("--mx", `${event.clientX - box.left}px`);
+      button.style.setProperty("--my", `${event.clientY - box.top}px`);
+    }, { passive: true });
+  });
+
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   if (!calm && finePointer) {
     const tilt = document.querySelector("[data-tilt]");
