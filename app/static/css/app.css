@@ -21,9 +21,7 @@ html[dir="rtl"] .font-mono { font-family: "IBM Plex Sans Arabic", ui-monospace, 
 }
 .glass, .glass-tile, .retro-window, .terminal, .how-card, .alert-glass { border-radius: 20px; }
 .result-card { border-radius: 28px; }
-@property --cx { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@property --cy { syntax: "<length>"; inherits: true; initial-value: 0px; }
-.result-card { isolation: isolate; overflow: hidden; transition: --cx 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), --cy 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.result-card { isolation: isolate; overflow: hidden; }
 .result-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
   background:
     radial-gradient(300px circle at var(--cx) var(--cy), rgba(155, 230, 188, 0.95), rgba(155, 230, 188, 0) 70%),
