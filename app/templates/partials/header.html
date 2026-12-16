@@ -1,13 +1,13 @@
-<header class="reveal absolute inset-x-0 top-0 z-20 text-ink" style="--i:0">
+<header class="reveal absolute inset-x-0 top-0 z-20 text-black" style="--i:0">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-    <a href="/" class="chip flex items-center gap-2.5 px-3 py-1.5" aria-label="Vfix">
+    <a href="/" class="glass-pill flex items-center gap-2 py-1.5 pe-4 ps-2" aria-label="Vfix">
       <img src="/static/img/logo-mark.svg" alt="" class="h-8 w-8">
-      <span class="text-2xl font-semibold tracking-tight" dir="ltr">Vfix</span>
+      <span class="text-2xl font-bold tracking-tight" dir="ltr">Vfix</span>
     </a>
-    <nav class="flex items-center gap-1 font-mono text-xs" aria-label="Language">
+    <nav class="glass-pill flex items-center gap-1 p-1 text-xs font-semibold" aria-label="Language">
       {% for code, l in languages.items() %}
       <a href="/?lang={{ code }}" hreflang="{{ code }}" title="{{ l.name }}"
-         class="chip px-2.5 py-1.5 transition {{ 'bg-ink text-white' if code == lang else 'hover:bg-mint' }}"
+         class="rounded-full px-3 py-1.5 transition {{ 'bg-white text-black shadow-[0_2px_8px_rgba(60,60,67,0.18)]' if code == lang else 'text-label/70 hover:bg-white/60' }}"
          {% if code == lang %}aria-current="true"{% endif %}>{{ l.label }}</a>
       {% endfor %}
     </nav>
