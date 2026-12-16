@@ -14,6 +14,8 @@ def isolated(monkeypatch):
         return None
 
     monkeypatch.setattr(search.asyncio, "sleep", instant)
+    monkeypatch.setattr(search.config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(search.config, "YOUTUBE_API_KEY", "")
     client.cookies.clear()
 
 
@@ -67,3 +69,72 @@ def test_search_with_photo():
 def test_timestamp_format():
     video = search.VideoMatch("id", "t", "c", 3725, "r")
     assert video.timestamp == "1:02:05"
+
+
+def test_parse_chapters_and_duration():
+    from app.services.youtube import parse_chapters, parse_duration
+
+    assert parse_duration("PT1H2M3S") == 3723
+    assert parse_chapters("0:00 Intro\n1:02 - Remove cartridge\nno stamp") == [(0, "Intro"), (62, "Remove cartridge")]
+    assert parse_chapters("only 1:02 here") == []
+
+
+def live(monkeypatch, candidates, picks, watch=None):
+    from app.services.gemini import Analysis, Pick
+    from app.services.youtube import Candidate
+
+    monkeypatch.setattr(search.config, "GEMINI_API_KEY", "g")
+    monkeypatch.setattr(search.config, "YOUTUBE_API_KEY", "y")
+
+    class FakeGemini:
+        def __init__(self, *args):
+            pass
+
+        async def analyze(self, problem, image, mime):
+            return Analysis("dripping faucet", ["fix dripping faucet"])
+
+        async def rank(self, summary, found, lang):
+            return [Pick(*p) for p in picks]
+
+        async def find_start(self, candidate, summary, lang):
+            if watch is None:
+                raise RuntimeError("video unavailable")
+            return Pick(candidate.video_id, *watch)
+
+    async def fake_search(client, key, queries):
+        return [Candidate(v, f"Title {v}", "Channel", duration_seconds=600) for v in candidates]
+
+    monkeypatch.setattr(search, "Gemini", FakeGemini)
+    monkeypatch.setattr(search, "search_videos", fake_search)
+
+
+def test_live_search_uses_watched_start(monkeypatch):
+    live(monkeypatch, ["aaa", "bbb"], [("aaa", 30, "r1"), ("bbb", 10, "r2")], watch=(95, "Кран"))
+    response = client.post("/search?lang=ru", data={"problem": "кран капает"})
+    assert "aaa?start=95" in response.text
+    assert "Кран" in response.text
+    assert "bbb" in response.text
+    assert "Demo mode" not in response.text
+
+
+def test_live_search_falls_back_to_ranking_start(monkeypatch):
+    live(monkeypatch, ["aaa"], [("aaa", 30, "r1")])
+    response = client.post("/search", data={"problem": "faucet"})
+    assert "aaa?start=30" in response.text
+
+
+def test_live_search_without_videos(monkeypatch):
+    live(monkeypatch, [], [])
+    response = client.post("/search", data={"problem": "faucet"})
+    assert "Couldn&#39;t find a video" in response.text
+
+
+def test_live_search_failure_shows_error(monkeypatch):
+    live(monkeypatch, ["aaa"], [])
+
+    async def broken(*args):
+        raise RuntimeError("quota")
+
+    monkeypatch.setattr(search, "search_videos", broken)
+    response = client.post("/search", data={"problem": "faucet"})
+    assert "Search is unavailable" in response.text
