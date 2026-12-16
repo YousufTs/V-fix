@@ -5,8 +5,9 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app import config
 from app.i18n import DEFAULT_LANG, LANGUAGES, get_translations
-from app.services.search import NoResults, SearchError, find_solution
+from app.services.search import NoResults, RateLimited, SearchError, find_solution
 
 BASE_DIR = Path(__file__).resolve().parent
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -31,6 +32,14 @@ def page_context(request: Request, **extra) -> dict:
         "t": get_translations(lang),
         **extra,
     }
+
+
+def client_ip(request: Request) -> str:
+    hops = config.TRUSTED_PROXY_HOPS
+    forwarded = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    if hops > 0 and len(forwarded) >= hops:
+        return forwarded[-hops]
+    return request.client.host if request.client else "unknown"
 
 
 def render_error(request: Request, ctx: dict, key: str) -> HTMLResponse:
@@ -76,7 +85,10 @@ async def search(
             image=image,
             lang=ctx["lang"],
             image_mime=photo.content_type if image else None,
+            client=client_ip(request),
         )
+    except RateLimited:
+        return render_error(request, ctx, "error_rate_limited")
     except NoResults:
         return render_error(request, ctx, "error_no_results")
     except SearchError:
