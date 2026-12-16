@@ -136,3 +136,14 @@
     }
   });
 })();
+
+(() => {
+  const form = document.getElementById("search-form");
+  const problem = form?.querySelector("textarea[name=problem]");
+  if (!problem) return;
+  problem.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!form.classList.contains("htmx-request")) form.requestSubmit();
+  });
+})();
