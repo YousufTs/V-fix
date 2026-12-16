@@ -35,6 +35,10 @@ def page_context(request: Request, **extra) -> dict:
 
 
 def client_ip(request: Request) -> str:
+    if config.CLIENT_IP_HEADER:
+        trusted = request.headers.get(config.CLIENT_IP_HEADER, "").strip()
+        if trusted:
+            return trusted
     hops = config.TRUSTED_PROXY_HOPS
     header = ",".join(request.headers.getlist("x-forwarded-for"))
     forwarded = [p.strip() for p in header.split(",") if p.strip()]
