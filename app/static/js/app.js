@@ -51,6 +51,14 @@
     }, { passive: true });
   });
 
+  document.addEventListener("pointermove", (event) => {
+    const card = event.target.closest?.(".result-card");
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--cx", `${event.clientX - box.left}px`);
+    card.style.setProperty("--cy", `${event.clientY - box.top}px`);
+  }, { passive: true });
+
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   if (!calm && finePointer) {
     const tilt = document.querySelector("[data-tilt]");
