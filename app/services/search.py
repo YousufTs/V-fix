@@ -15,6 +15,7 @@ import httpx
 from app import config
 from app.services.cache import Cache, make_key
 from app.services.gemini import Gemini
+from app.services.ratelimit import RateLimiter, Rule
 from app.services.youtube import Candidate, search_videos
 
 log = logging.getLogger(__name__)
@@ -25,6 +26,10 @@ class SearchError(Exception):
 
 
 class NoResults(SearchError):
+    pass
+
+
+class RateLimited(SearchError):
     pass
 
 
@@ -94,6 +99,18 @@ DEMO_VIDEOS = [
 
 
 _cache: Cache | None = None
+_limiter: RateLimiter | None = None
+
+
+def get_limiter() -> RateLimiter:
+    global _limiter
+    if _limiter is None:
+        _limiter = RateLimiter([
+            Rule(config.RATE_PER_MINUTE, 60),
+            Rule(config.RATE_PER_DAY, 24 * 3600),
+            Rule(config.RATE_GLOBAL_PER_DAY, 24 * 3600, per_client=False),
+        ])
+    return _limiter
 
 
 def get_cache() -> Cache:
@@ -151,7 +168,9 @@ async def demo_solution(problem: str, image: bytes | None) -> SearchResult:
     )
 
 
-async def find_solution(problem: str, image: bytes | None, lang: str, image_mime: str | None = None) -> SearchResult:
+async def find_solution(
+    problem: str, image: bytes | None, lang: str, image_mime: str | None = None, client: str = "anonymous"
+) -> SearchResult:
     if not is_live():
         return await demo_solution(problem, image)
     cache = get_cache()
@@ -159,6 +178,8 @@ async def find_solution(problem: str, image: bytes | None, lang: str, image_mime
     cached = cache.get(key)
     if cached:
         return result_from_dict(cached)
+    if not get_limiter().allow(client):
+        raise RateLimited(client)
     try:
         result = await live_solution(problem, image, lang, image_mime)
         cache.set(key, asdict(result), config.CACHE_HOURS * 3600)

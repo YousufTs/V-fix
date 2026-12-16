@@ -58,6 +58,7 @@ app/
   services/gemini.py   problem summary + queries, ranking, start second
   services/youtube.py  YouTube Data API search + chapters
   services/cache.py    SQLite cache for results and YouTube searches
+  services/ratelimit.py  per-IP and site-wide limits on live searches
   templates/           base, index and HTMX partials
   static/              css, js, logo
 tests/                 pytest
@@ -68,7 +69,8 @@ tests/                 pytest
 1. ~~UI with demo data~~
 2. ~~Text / photo → Gemini → YouTube Data API → best video and second~~
 3. ~~Cache~~
-4. Rate limiting, compiled Tailwind, deploy to Render
+4. ~~Rate limiting~~
+5. Compiled Tailwind, deploy to Render
 
 ## Configuration
 
@@ -80,3 +82,5 @@ Copy `.env.example` to `.env` and fill in:
 Without both keys the site shows demo results. YouTube transcripts are not fetched directly (YouTube blocks most server IPs); Gemini watches the chosen video instead.
 
 Results are cached in SQLite (`CACHE_PATH`, default `.cache/vfix.sqlite3`) for `CACHE_HOURS` (default 168 = 7 days): the same problem text (case and punctuation ignored), language and photo returns instantly, and each YouTube search query is cached separately so similar problems reuse quota.
+
+Live searches (not cache hits) are rate-limited in memory: `RATE_PER_MINUTE` (5) and `RATE_PER_DAY` (30) per IP, `RATE_GLOBAL_PER_DAY` (300) for the whole site; `0` disables a limit. Behind a reverse proxy set `TRUSTED_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For`, otherwise every visitor shares the proxy's IP.
