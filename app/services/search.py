@@ -7,13 +7,15 @@ Without GEMINI_API_KEY and YOUTUBE_API_KEY it returns demo data.
 
 import asyncio
 import logging
-from dataclasses import dataclass, field
+import re
+from dataclasses import asdict, dataclass, field
 
 import httpx
 
 from app import config
+from app.services.cache import Cache, make_key
 from app.services.gemini import Gemini
-from app.services.youtube import search_videos
+from app.services.youtube import Candidate, search_videos
 
 log = logging.getLogger(__name__)
 
@@ -91,6 +93,48 @@ DEMO_VIDEOS = [
 ]
 
 
+_cache: Cache | None = None
+
+
+def get_cache() -> Cache:
+    global _cache
+    if _cache is None or str(_cache.path) != str(config.CACHE_PATH):
+        _cache = Cache(config.CACHE_PATH)
+    return _cache
+
+
+def normalize(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", text.casefold()).split())
+
+
+def result_from_dict(data: dict) -> SearchResult:
+    return SearchResult(
+        query=data["query"],
+        best=VideoMatch(**data["best"]),
+        alternatives=[VideoMatch(**v) for v in data["alternatives"]],
+        from_photo=data["from_photo"],
+        is_demo=data["is_demo"],
+    )
+
+
+async def cached_search(queries: list[str]) -> list[Candidate]:
+    cache = get_cache()
+    found: dict[str, Candidate] = {}
+    async with httpx.AsyncClient(timeout=15) as client:
+        for query in queries:
+            key = make_key("youtube", normalize(query))
+            cached = cache.get(key)
+            if cached is None:
+                videos = await search_videos(client, config.YOUTUBE_API_KEY, [query])
+                if videos:
+                    cache.set(key, [asdict(v) for v in videos], config.CACHE_HOURS * 3600)
+            else:
+                videos = [Candidate(**{**v, "chapters": [tuple(c) for c in v["chapters"]]}) for v in cached]
+            for video in videos:
+                found.setdefault(video.video_id, video)
+    return list(found.values())
+
+
 def is_live() -> bool:
     return bool(config.GEMINI_API_KEY and config.YOUTUBE_API_KEY)
 
@@ -110,8 +154,15 @@ async def demo_solution(problem: str, image: bytes | None) -> SearchResult:
 async def find_solution(problem: str, image: bytes | None, lang: str, image_mime: str | None = None) -> SearchResult:
     if not is_live():
         return await demo_solution(problem, image)
+    cache = get_cache()
+    key = make_key("result", lang, normalize(problem), image or b"")
+    cached = cache.get(key)
+    if cached:
+        return result_from_dict(cached)
     try:
-        return await live_solution(problem, image, lang, image_mime)
+        result = await live_solution(problem, image, lang, image_mime)
+        cache.set(key, asdict(result), config.CACHE_HOURS * 3600)
+        return result
     except SearchError:
         raise
     except Exception as exc:
@@ -123,8 +174,7 @@ async def live_solution(problem: str, image: bytes | None, lang: str, image_mime
     gemini = Gemini(config.GEMINI_API_KEY, config.GEMINI_MODEL, config.GEMINI_FALLBACK_MODEL)
     analysis = await gemini.analyze(problem, image, image_mime)
 
-    async with httpx.AsyncClient(timeout=15) as client:
-        candidates = await search_videos(client, config.YOUTUBE_API_KEY, analysis.queries)
+    candidates = await cached_search(analysis.queries)
     if not candidates:
         raise NoResults(analysis.summary)
 

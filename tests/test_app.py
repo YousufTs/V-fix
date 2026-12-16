@@ -9,13 +9,14 @@ client = TestClient(main.app)
 
 
 @pytest.fixture(autouse=True)
-def isolated(monkeypatch):
+def isolated(monkeypatch, tmp_path):
     async def instant(_seconds):
         return None
 
     monkeypatch.setattr(search.asyncio, "sleep", instant)
     monkeypatch.setattr(search.config, "GEMINI_API_KEY", "")
     monkeypatch.setattr(search.config, "YOUTUBE_API_KEY", "")
+    monkeypatch.setattr(search.config, "CACHE_PATH", str(tmp_path / "cache.sqlite3"))
     client.cookies.clear()
 
 
@@ -79,7 +80,7 @@ def test_parse_chapters_and_duration():
     assert parse_chapters("only 1:02 here") == []
 
 
-def live(monkeypatch, candidates, picks, watch=None):
+def live(monkeypatch, candidates, picks, watch=None, calls=None):
     from app.services.gemini import Analysis, Pick
     from app.services.youtube import Candidate
 
@@ -91,6 +92,8 @@ def live(monkeypatch, candidates, picks, watch=None):
             pass
 
         async def analyze(self, problem, image, mime):
+            if calls is not None:
+                calls["analyze"] = calls.get("analyze", 0) + 1
             return Analysis("dripping faucet", ["fix dripping faucet"])
 
         async def rank(self, summary, found, lang):
@@ -102,6 +105,8 @@ def live(monkeypatch, candidates, picks, watch=None):
             return Pick(candidate.video_id, *watch)
 
     async def fake_search(client, key, queries):
+        if calls is not None:
+            calls["youtube"] = calls.get("youtube", 0) + 1
         return [Candidate(v, f"Title {v}", "Channel", duration_seconds=600) for v in candidates]
 
     monkeypatch.setattr(search, "Gemini", FakeGemini)
@@ -138,3 +143,30 @@ def test_live_search_failure_shows_error(monkeypatch):
     monkeypatch.setattr(search, "search_videos", broken)
     response = client.post("/search", data={"problem": "faucet"})
     assert "Search is unavailable" in response.text
+
+
+def test_repeated_search_is_served_from_cache(monkeypatch):
+    calls = {}
+    live(monkeypatch, ["aaa"], [("aaa", 30, "r1")], watch=(95, "r"), calls=calls)
+    first = client.post("/search", data={"problem": "Faucet  drips!"})
+    second = client.post("/search", data={"problem": "faucet drips"})
+    assert "aaa?start=95" in first.text and "aaa?start=95" in second.text
+    assert calls == {"analyze": 1, "youtube": 1}
+
+
+def test_cache_is_per_language_and_photo(monkeypatch):
+    calls = {}
+    live(monkeypatch, ["aaa"], [("aaa", 30, "r1")], calls=calls)
+    client.post("/search", data={"problem": "faucet"})
+    client.post("/search?lang=ru", data={"problem": "faucet"})
+    client.post("/search", data={"problem": "faucet"}, files={"photo": ("a.png", b"img", "image/png")})
+    assert calls["analyze"] == 3
+    assert calls["youtube"] == 1
+
+
+def test_failed_search_is_not_cached(monkeypatch):
+    calls = {}
+    live(monkeypatch, [], [], calls=calls)
+    client.post("/search", data={"problem": "faucet"})
+    client.post("/search", data={"problem": "faucet"})
+    assert calls["analyze"] == 2
