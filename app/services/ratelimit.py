@@ -20,18 +20,19 @@ class RateLimiter:
 
     def allow(self, client: str) -> bool:
         now = self.clock()
-        buckets = []
-        for index, rule in enumerate(self.rules):
-            bucket = self.hits.setdefault((index, client if rule.per_client else "*"), deque())
-            while bucket and bucket[0] <= now - rule.window_seconds:
-                bucket.popleft()
-            if len(bucket) >= rule.limit:
-                return False
-            buckets.append(bucket)
-        for bucket in buckets:
-            bucket.append(now)
         if len(self.hits) > 10_000:
             self._prune(now)
+        keys = []
+        for index, rule in enumerate(self.rules):
+            key = (index, client if rule.per_client else "*")
+            bucket = self.hits.get(key)
+            while bucket and bucket[0] <= now - rule.window_seconds:
+                bucket.popleft()
+            if bucket and len(bucket) >= rule.limit:
+                return False
+            keys.append(key)
+        for key in keys:
+            self.hits.setdefault(key, deque()).append(now)
         return True
 
     def _prune(self, now: float) -> None:

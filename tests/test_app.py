@@ -209,3 +209,13 @@ def test_client_ip_uses_trusted_proxy_hops(monkeypatch):
     monkeypatch.setattr(main.config, "TRUSTED_PROXY_HOPS", 1)
     assert main.client_ip(request("6.6.6.6, 1.2.3.4")) == "1.2.3.4"
     assert main.client_ip(request("")) == "10.0.0.1"
+
+
+def test_denied_requests_do_not_store_state():
+    from app.services.ratelimit import RateLimiter, Rule
+
+    limiter = RateLimiter([Rule(5, 60), Rule(1, 3600, per_client=False)])
+    assert limiter.allow("a")
+    for i in range(100):
+        assert not limiter.allow(f"ip{i}")
+    assert len(limiter.hits) == 2
