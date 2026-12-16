@@ -43,6 +43,22 @@
     revealed.forEach((el) => observer.observe(el));
   }
 
+  document.querySelectorAll(".btn-primary").forEach((button) => {
+    button.addEventListener("pointermove", (event) => {
+      const box = button.getBoundingClientRect();
+      button.style.setProperty("--mx", `${event.clientX - box.left}px`);
+      button.style.setProperty("--my", `${event.clientY - box.top}px`);
+    }, { passive: true });
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    const card = event.target.closest?.(".result-card");
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--cx", `${event.clientX - box.left}px`);
+    card.style.setProperty("--cy", `${event.clientY - box.top}px`);
+  }, { passive: true });
+
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   if (!calm && finePointer) {
     const tilt = document.querySelector("[data-tilt]");
@@ -118,5 +134,16 @@
     if (event.detail.target === result) {
       result.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  });
+})();
+
+(() => {
+  const form = document.getElementById("search-form");
+  const problem = form?.querySelector("textarea[name=problem]");
+  if (!problem) return;
+  problem.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!form.classList.contains("htmx-request")) form.requestSubmit();
   });
 })();
